@@ -38,6 +38,8 @@ RUN cd src &&\
          git clone https://github.com/Bento-Robotics/TunnelVision &&\
 	 cd ..
 
+COPY packages/twist_zero_unautorepeater/ twist_zero_unautorepeater/
+
 # Build workspace
 RUN bash -c " \
 	 . /opt/ros/$ROS_DISTRO/setup.bash &&\
