@@ -30,6 +30,7 @@ def generate_launch_description():
                      {PathJoinSubstitution([ os.getcwd(), 'parameters', 'bento_teleop.yaml' ])} ],
         output='screen',
         emulate_tty=True,
+        remappings=[('cmd_vel', 'cmd_vel/teleop_raw')],
         namespace=robot_namespace
     )
 
@@ -131,6 +132,24 @@ def generate_launch_description():
         emulate_tty=True,
     )
 
+    twist_zero_unautorepeat_joy = Node(
+        package='twist_zero_unautorepeater',
+        executable='twist_zero_unautorepeater_node',
+        remappings=[('twist_zero_unautorepeater/in', 'cmd_vel/teleop_raw'),
+                    ('twist_zero_unautorepeater/out', 'cmd_vel/teleop')],
+        emulate_tty=True,
+    )
+
+    twist_mux = IncludeLaunchDescription(
+        PathJoinSubstitution([os.getcwd(), 'twist_mux.launch.py']),
+        launch_arguments={
+#            'config_locks': '/launch_content/parameters/twist_mux_locks.yaml',
+            'config_topics': '/launch_content/parameters/twist_mux_topics.yaml',
+#            'config_joy': '/launch_content/parameters/joystick.yaml',
+            'cmd_vel_out': PathJoinSubstitution([ '/', robot_namespace, "cmd_vel"]),
+        }.items()
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument(
             'robot_namespace',
@@ -149,6 +168,8 @@ def generate_launch_description():
             tunnelvision,
             rviz,
             rqt,
+            bento_teleop,
+            twist_zero_unautorepeat_joy,
+            twist_mux,
         ]),
-        bento_teleop,
     ])
