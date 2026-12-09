@@ -9,6 +9,7 @@ services:
     network_mode: "host"
     stdin_open: true
     tty: true
+    init: true
     working_dir: /launch-content/
     volumes:
       - /dev/input/:/dev/input/
