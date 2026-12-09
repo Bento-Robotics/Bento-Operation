@@ -19,6 +19,10 @@ services:
       #TODO: change to configs once possible:
       - ./config/qt5ct.conf:/root/.config/qt5ct/qt5ct.conf:ro
       - ./config/bento_colors.conf:/root/.config/qt5ct/colors/bento_colors.conf:ro
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
     environment:
       - DISPLAY=$DISPLAY
       - QT_QPA_PLATFORMTHEME=qt5ct

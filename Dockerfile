@@ -3,24 +3,30 @@ FROM ros:jazzy
 # Install dependencies & utilities
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get upgrade -y && apt-get install \
-	btop \
-	qt5ct \
-	fonts-comfortaa \
-	ros-jazzy-joy-linux \
+        btop \
+        qt5ct \
+        fonts-comfortaa \
+        ros-jazzy-joy-linux \
         ros-jazzy-rviz2 \
-	ros-jazzy-rqt \
+        ros-jazzy-nav2-rviz-plugins \
         ros-jazzy-zbar-ros \
-	ros-jazzy-rqt-robot-monitor \
-	ros-jazzy-rqt-reconfigure \
-	ros-jazzy-rqt-tf-tree \
-	ros-jazzy-rqt-image-view \
+        ros-jazzy-rqt \
+        ros-jazzy-rqt-robot-monitor \
+        ros-jazzy-rqt-reconfigure \
+        ros-jazzy-rqt-tf-tree \
+        ros-jazzy-rqt-image-view \
         ros-jazzy-image-rotate \
-	ros-jazzy-image-transport-plugins \
+        ros-jazzy-image-transport-plugins \
+        ros-jazzy-tf2 \
+        ros-jazzy-tf2-ros \
+        ros-jazzy-tf2-geometry-msgs \
+        ros-jazzy-tf2-sensor-msgs \
+        ros-jazzy-twist-mux \
 	-y && rm -rf /var/lib/apt/lists/*
 
 # Workaround so we don't have to re-download everything every time
 # Use with `--build-arg CACHEBUST=1`
-ARG CACHEBUST=3
+ARG CACHEBUST=1
 
 # Create workspace
 RUN mkdir -p /bento_ws/src
@@ -39,9 +45,8 @@ RUN bash -c " \
 	 "
 
 # Set up automatic sourcing
-RUN echo "source /opt/ros/jazzy/setup.bash\nsource /bento_ws/install/setup.bash" >> ~/.bashrc
+RUN sed -i '/source/a source "/bento_ws/install/setup.bash" --' /ros_entrypoint.sh
+RUN echo "source /bento_ws/install/setup.bash" >> /root/.bashrc
 
-# Add entry point
-COPY ./entrypoint.sh /
-RUN chmod a+x /entrypoint.sh
-ENTRYPOINT [ "/entrypoint.sh" ]
+ENTRYPOINT ["/ros_entrypoint.sh"]
+CMD ["bash"]
